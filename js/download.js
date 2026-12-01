@@ -9,8 +9,8 @@
 (() => {
   'use strict';
 
-  const DIR      = 'downloads/android/';   // folder that holds the APK
-  const FALLBACK = 'Battle_Archive.apk';   // used when the server can't list the folder
+  const DIR      = 'https://github.com/guagamerkanzdoang12345/battle.archive-wiki/releases/download/game/';   
+  const FALLBACK = 'https://github.com/guagamerkanzdoang12345/battle.archive-wiki/releases/download/game/Battle Archive.apk';
 
   const $ = id => document.getElementById(id);
   const btn = $('dlAndroid'), dlg = $('dl');
