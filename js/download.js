@@ -1,4 +1,4 @@
-/* =====================================================================
+%/* =====================================================================
    Download (Android APK)
    - Phones / tablets: the button opens a beta notice, then downloads the APK.
    - Desktop computers: the button is locked (APK is for phones and tablets only).
@@ -10,7 +10,7 @@
   'use strict';
 
   const DIR      = 'https://github.com/guagamerkanzdoang12345/battle.archive-wiki/releases/download/game/';   // folder that holds the APK
-  const FALLBACK = 'https://github.com/guagamerkanzdoang12345/battle.archive-wiki/releases/download/game/Battle Archive.apk';  // used when the server can't list the folder
+  const FALLBACK = 'https://github.com/guagamerkanzdoang12345/battle.archive-wiki/releases/download/game/Battle%20Archive.apk';  // used when the server can't list the folder
 
   const $ = id => document.getElementById(id);
   const btn = $('dlAndroid'), dlg = $('dl');
