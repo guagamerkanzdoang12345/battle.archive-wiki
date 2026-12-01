@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en" class="is-loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Battle Archive Wiki</title>
+<meta name="description" content="The home of Battle Archive, a tactical strategy game built from scratch in pure code by Fendi at Omnix Dev Studio. Lore, characters and downloads.">
+<meta name="theme-color" content="#050b19">
+<meta property="og:title" content="Battle Archive Wiki">
+<meta property="og:description" content="A tactical strategy game built from scratch in pure code, with no game engine. Lore, characters and downloads.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23050b19'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%234aa8ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffc531'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700;1,800&family=IBM+Plex+Mono:wght@400;500&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+
+<script>
+  /* Runs before first paint: decides whether the skeleton loader plays.
+     It plays once per browser session. Add ?loader to the URL to replay it. */
+  (function () {
+    var d = document.documentElement, seen = false;
+    d.classList.add('js');
+    try { seen = sessionStorage.getItem('ba_loader_seen') === '1'; } catch (e) {}
+    if (seen && !/[?&]loader\b/.test(location.search)) {
+      d.classList.remove('is-loading');
+      d.classList.add('no-loader');
+    }
+    /* saved settings (3D lanyard / liquid glass) applied before first paint; ?glass=1  ?lanyard=0 override */
+    try {
+      var st = JSON.parse(localStorage.getItem('ba_settings_v1') || '{}'), q = new URLSearchParams(location.search);
+      var g = q.has('glass') ? q.get('glass') !== '0' : !!st.glass, l = q.has('lanyard') ? q.get('lanyard') !== '0' : st.lanyard !== false;
+      if (g) d.classList.add('lg');
+      if (!l) d.classList.add('lany-off');
+    } catch (e) {}
+    /* safety net: main.js cancels this as soon as it runs */
+    window.__baSafe = setTimeout(function () {
+      d.classList.remove('is-loading');
+      d.classList.add('intro-on', 'safe');
+    }, 6500);
+  })();
+</script>
+<noscript><style>.loader{display:none!important}html.is-loading{overflow:auto!important}</style></noscript>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/lanyard.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/glass.css">
+<link rel="stylesheet" href="css/download.css">
+<link rel="stylesheet" href="css/music.css">
+</head>
+
+<body>
+<a class="skip" href="#about">Skip to content</a>
+
+<!-- ============ Skeleton loader (3 s, once) ============ -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__nav container">
+    <span class="sk sk--logo"></span>
+    <span class="loader__links"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></span>
+    <span class="sk sk--navbtn"></span>
+  </div>
+  <div class="loader__body container">
+    <span class="sk sk--tag"></span>
+    <span class="sk sk--sub"></span>
+    <span class="sk sk--t1"></span>
+    <span class="sk sk--t2"></span>
+    <span class="sk sk--p"></span>
+    <span class="sk sk--p sk--p2"></span>
+    <div class="loader__btns"><span class="sk sk--b1"></span><span class="sk sk--b2"></span></div>
+  </div>
+  <span class="sk sk--ring"></span>
+  <div class="loader__foot container"><span class="sk sk--s1"></span><span class="sk sk--s2"></span></div>
+</div>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="dl" id="dl" role="dialog" aria-modal="true" aria-labelledby="dlTitle" aria-hidden="true">
+  <div class="dl__scrim" data-dl-close></div>
+  <div class="dl__card">
+    <p class="dl__kicker">Android &middot; .apk <em class="betatag">Beta</em></p>
+    <h3 class="dl__title" id="dlTitle">Before you download</h3>
+    <p class="dl__msg">This game is still in development. Updates are only available here, on our website. We won&rsquo;t notify you when a new update is released, so please keep checking for updates through our site. Thank you!</p>
+    <dl class="dl__meta">
+      <div><dt>File</dt><dd id="dlFile">Battle_Archive.apk</dd></div>
+      <div><dt>Size</dt><dd id="dlSize">&hellip;</dd></div>
+    </dl>
+    <p class="dl__tip" id="dlTip">After the download finishes, open the file to install it. Your phone may ask you to allow installs from this browser.</p>
+    <p class="dl__tip dl__tip--warn" id="dlIos" hidden>Heads up: an .apk is an Android app. It can&rsquo;t be installed on an iPhone or iPad.</p>
+    <p class="dl__tip dl__tip--warn" id="dlGone" hidden>The file isn&rsquo;t available right now. Please try again later.</p>
+    <div class="dl__act">
+      <button class="btn btn--ghost btn--sm" type="button" data-dl-close><span>Cancel</span></button>
+      <button class="btn btn--sm" type="button" id="dlGo"><span>Download APK</span></button>
+    </div>
+  </div>
+</div>
+<div class="settings" id="settings" role="dialog" aria-label="Settings">
+  <div class="settings__head">
+    <h2 class="settings__title">Settings</h2>
+    <button class="settings__x" aria-label="Close settings"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+  </div>
+  <div class="settings__scroll">
+  <div class="set-row">
+    <div><b id="lbl-lany">3D Lanyard</b><small>Interactive ID card that drops and hangs under &ldquo;What is Battle Archive?&rdquo;</small><p class="set-note set-note--gl">WebGL is not available in this browser.</p></div>
+    <button class="switch" role="switch" aria-checked="true" aria-labelledby="lbl-lany" data-setting="lanyard"><i></i></button>
+  </div>
+  <div class="set-row">
+    <div><b id="lbl-glass">Liquid Glass</b><small>macOS Tahoe-style glass across the whole site, with smooth scrolling, motion blur and zoom-in reveals.</small></div>
+    <button class="switch" role="switch" aria-checked="false" aria-labelledby="lbl-glass" data-setting="glass"><i></i></button>
+  </div>
+  <div class="set-sec">Music</div>
+  <div class="set-row set-row--np">
+    <div>
+      <b class="np"><span class="eq" id="musicEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="musicTitle">Constant Moderato</span></b>
+      <small id="musicSub">Track 1 of 5 &middot; plays in order, then starts over</small>
+    </div>
+  </div>
+  <div class="set-row set-row--vol">
+    <div class="vol">
+      <div class="vol__lbl"><b id="lbl-vol">Volume</b><output id="musicPct" for="musicVol">50%</output></div>
+      <div class="vol__ctl">
+        <input class="range" type="range" id="musicVol" min="0" max="100" step="1" value="50" aria-labelledby="lbl-vol">
+        <button class="mute" id="musicMute" type="button" aria-pressed="false" aria-label="Mute music">
+          <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="set-row">
+    <div><b id="lbl-one">Play only one song</b><small>Repeat a single track of your choice instead of playing all 5 in order.</small></div>
+    <button class="switch" role="switch" aria-checked="false" aria-labelledby="lbl-one" id="musicOne"><i></i></button>
+  </div>
+  <div class="pick" id="musicPick" hidden>
+    <p class="pick__h" id="pickH">Choose a song</p>
+    <div class="pick__list" id="pickList" role="radiogroup" aria-labelledby="pickH"></div>
+    <div class="pick__act">
+      <button class="btn btn--ghost btn--sm" id="pickCancel" type="button"><span>Cancel</span></button>
+      <button class="btn btn--sm" id="pickOk" type="button"><span>OK</span></button>
+    </div>
+  </div>
+  <div class="set-row set-row--q" id="musicQueueRow" hidden>
+    <div><b>Now repeating</b><small id="queueName">Constant Moderato</small></div>
+    <button class="btn btn--ghost btn--sm" id="musicQueue" type="button"><span>Queue</span></button>
+  </div>
+  </div>
+  <div class="settings__foot"><p>Saved in this browser</p><button class="settings__reset">Reset</button></div>
+</div>
+
+<!-- ============ Navigation ============ -->
+<header class="nav" id="nav">
+  <div class="nav__in container">
+    <a class="brand" href="#top" aria-label="Battle Archive Wiki, back to top">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="3.2" fill="var(--amber)"/><path d="M16 1v5M16 26v5M1 16h5M26 16h5" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="brand__txt">Battle Archive<em>Wiki</em></span>
+    </a>
+
+    <nav class="nav__links" id="navLinks" aria-label="Main">
+      <a href="#about" data-spy="about">About</a>
+      <a href="#engine" data-spy="engine">Engine</a>
+      <a href="#features" data-spy="features">Features</a>
+      <a href="#release" data-spy="release">Release</a>
+    </nav>
+
+    <a class="btn btn--sm nav__cta" href="#release"><span>Download</span></a>
+
+    <button class="gear" id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><i></i><i></i></button>
+  </div>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero__media" id="heroMedia" aria-hidden="true">
+    <video class="hero__video" id="heroVideo" muted playsinline autoplay preload="auto"
+           poster="assets/img/poster.jpg" tabindex="-1" disablepictureinpicture disableremoteplayback>
+      <source src="assets/video/hero.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+  <div class="hero__dim" id="heroDim" aria-hidden="true"></div>
+
+  <svg class="hud" id="hud" viewBox="0 0 600 600" aria-hidden="true">
+    <g class="hud__a"><circle cx="300" cy="300" r="292"/><circle class="tick" cx="300" cy="300" r="268"/></g>
+    <g class="hud__b"><circle class="arc" cx="300" cy="300" r="226" pathLength="100"/><circle cx="300" cy="300" r="212"/></g>
+    <g class="hud__c"><circle class="tick2" cx="300" cy="300" r="170"/><path d="M300 118l7 12h-14z"/><path d="M300 482l7-12h-14z"/></g>
+    <circle class="hud__core" cx="300" cy="300" r="5"/>
+  </svg>
+
+  <p class="vert" aria-hidden="true">Omnix Dev Studio &nbsp;/&nbsp; 2D·3D tactical strategy &nbsp;/&nbsp; no engine</p>
+
+  <div class="hero__inner container" id="heroInner">
+    <p class="mono-tag hi" style="--d:.05s"><span class="mono-tag__n">FILE 001</span> Omnix Dev Studio</p>
+    <p class="welcome hi" style="--d:.15s">Welcome to the</p>
+    <h1 class="title" aria-label="Battle Archive Wiki">
+      <span class="line"><span>Battle</span></span>
+      <span class="line"><span>Archive<b class="wiki">Wiki</b></span></span>
+    </h1>
+    <p class="lede hi" style="--d:.55s">
+      A tactical strategy game made by one developer, in pure code, with no engine underneath.
+      This is where its story, its characters and its downloads will live.
+    </p>
+    <div class="cta hi" style="--d:.7s">
+      <a class="btn" href="#about"><span>What is Battle Archive?</span></a>
+      <a class="btn btn--ghost" href="#release"><span>Release plan</span></a>
+    </div>
+  </div>
+
+  <div class="hero__foot container hi" style="--d:.9s">
+    <p class="status"><span class="dot"></span>Prototype build<span class="sep">/</span>Release window: early to mid 2027</p>
+    <a class="scrollcue" href="#about" aria-label="Scroll to About"><span>Scroll</span><i></i></a>
+    <button class="btn btn--ghost btn--sm vctl" id="vctl" type="button" aria-pressed="false">
+      <span><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path class="ico-pause" d="M3 2h3.4v12H3zM9.6 2H13v12H9.6z"/><path class="ico-play" d="M4 2l10 6-10 6z"/></svg><b>Pause video</b></span>
+    </button>
+  </div>
+</section>
+
+<!-- ============ 01 ABOUT ============ -->
+<section class="sec" id="about">
+  <div class="sec__num" aria-hidden="true" data-scrub data-start="1.3" data-end="-.3">01</div>
+  <div class="container about">
+    <div class="about__main">
+      <p class="eyebrow" data-reveal>01 / About</p>
+      <h2 class="h2" data-reveal="lines"><span class="line"><span>What is</span></span><span class="line"><span>Battle Archive?</span></span></h2>
+      <p class="big" data-reveal style="--d:.1s">
+        <strong>Battle Archive</strong> is an independent, custom-built 2D/3D tactical strategy game project and prototype
+        created and developed by <strong>Fendi</strong> under the indie studio name <strong>Omnix Dev Studio</strong>.
+      </p>
+      <p data-reveal style="--d:.18s">
+        The project is heavily inspired by the popular mobile game <em>Blue Archive</em> by Nexon/Yostar, capturing its visual
+        aesthetics, user interface layout (UI/UX), and combat mechanics.
+      </p>
+    </div>
+
+    <aside class="about__side" data-reveal="left" style="--d:.15s">
+      <div class="file" data-spot>
+        <p class="file__head"><span>Archive file</span><span>No. 001</span></p>
+        <dl>
+          <div><dt>Title</dt><dd>Battle Archive</dd></div>
+          <div><dt>Developer</dt><dd>Fendi</dd></div>
+          <div><dt>Studio</dt><dd>Omnix Dev Studio</dd></div>
+          <div><dt>Genre</dt><dd>2D/3D tactical strategy</dd></div>
+          <div><dt>Inspired by</dt><dd>Blue Archive <small>(Nexon/Yostar)</small></dd></div>
+          <div><dt>Status</dt><dd>Prototype</dd></div>
+          <div><dt>Release</dt><dd>Early to mid 2027</dd></div>
+        </dl>
+        <span class="stamp" aria-hidden="true">Prototype</span>
+      </div>
+      <p class="note" aria-hidden="true">&#8593; one person made all of this</p>
+    </aside>
+  </div>
+  <div class="container lany">
+    <div class="lany__stage" id="lanyStage">
+      <canvas id="lanyCanvas" class="lany__canvas" aria-hidden="true"></canvas>
+      <div id="lanyHit" class="lany__hit" role="button" tabindex="0" aria-label="Interactive ID card. Press Enter to flip it, arrow keys to nudge it."></div>
+      <p class="lany__fallback">3D view needs WebGL, which this browser doesn&rsquo;t offer.</p>
+    </div>
+    <div class="lany__copy">
+      <p class="eyebrow">Interactive / ID 001</p>
+      <h3 class="lany__title">Pull it.<br><em>Flip it.</em></h3>
+      <p>Your access pass to the archive. It&rsquo;s a real little physics toy &mdash; grab it, throw it around, spin it over.</p>
+    </div>
+    <ul class="lany__hints">
+      <li><b>Drag</b><span>pull the card</span></li>
+      <li><b>Click</b><span>flip it</span></li>
+      <li><b>Scroll</b><span>make it sway</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 02 ENGINE ============ -->
+<section class="sec sec--engine" id="engine">
+  <div class="sec__num" aria-hidden="true" data-scrub data-start="1.3" data-end="-.3">02</div>
+  <div class="container">
+    <p class="eyebrow" data-reveal>02 / The ultimate technical feat</p>
+    <h2 class="h2 h2--xl" data-reveal="lines">
+      <span class="line"><span>Pure code,</span></span>
+      <span class="line"><span>no <span class="scribbled">game engine<svg class="scribble" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true" data-scrub data-start=".92" data-end=".55"><path pathLength="1" d="M4 13C60 3 110 18 170 10S300 4 396 12"/></svg></span></span></span>
+    </h2>
+
+    <div class="engine">
+      <div class="engine__text">
+        <p class="big" data-reveal>
+          One of the most remarkable and hardcore aspects of <em>Battle Archive</em> is that <strong>the entire game is built
+          completely from scratch using pure code</strong>, without relying on any standard external game engines like
+          Unity, Unreal Engine, or Godot.
+        </p>
+        <p data-reveal style="--d:.1s">
+          Every rendering system, state management loop, UI logic, object coordinate, and animation transition was
+          hand-coded by Fendi, marking an extraordinary technical achievement for a solo developer.
+        </p>
+
+        <ol class="ledger" aria-label="Hand-coded by Fendi">
+          <li data-reveal style="--d:.0s"><span>01</span>Rendering system</li>
+          <li data-reveal style="--d:.06s"><span>02</span>State management loop</li>
+          <li data-reveal style="--d:.12s"><span>03</span>UI logic</li>
+          <li data-reveal style="--d:.18s"><span>04</span>Object coordinates</li>
+          <li data-reveal style="--d:.24s"><span>05</span>Animation transitions</li>
+        </ol>
+      </div>
+
+      <ul class="nogo" aria-label="Engines not used">
+        <li data-scrub data-start=".95" data-end=".58"><span>Unity</span></li>
+        <li data-scrub data-start=".9" data-end=".53"><span>Unreal Engine</span></li>
+        <li data-scrub data-start=".85" data-end=".48"><span>Godot</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 FEATURES ============ -->
+<section class="sec" id="features">
+  <div class="sec__num" aria-hidden="true" data-scrub data-start="1.3" data-end="-.3">03</div>
+  <div class="container">
+    <p class="eyebrow" data-reveal>03 / Features &amp; gameplay</p>
+    <h2 class="h2" data-reveal="lines"><span class="line"><span>Features &amp;</span></span><span class="line"><span>Gameplay Overview</span></span></h2>
+    <p class="big big--narrow" data-reveal style="--d:.1s">
+      Based on the latest builds and development reviews, <em>Battle Archive</em> features a robust foundation comparable to commercial games.
+    </p>
+
+    <div class="stats" data-reveal>
+      <div><b data-count="100">100</b><span>levels per mode</span></div>
+      <div><b data-count="3">3</b><span>difficulty tiers</span></div>
+      <div><b data-count="120">120</b><span>max FPS</span></div>
+      <div><b data-count="100">100</b><span>achievements</span></div>
+    </div>
+
+    <div class="feat" id="feat">
+      <div class="feat__tabs" role="tablist" aria-label="Features" aria-orientation="vertical">
+        <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true"><i>01</i><span>Lobby &amp; Characters</span></button>
+        <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><i>02</i><span>Comprehensive Settings</span></button>
+        <button class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1"><i>03</i><span>Mission &amp; Stage System</span></button>
+        <button class="tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1"><i>04</i><span>Tasks / Achievements</span></button>
+        <button class="tab" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false" tabindex="-1"><i>05</i><span>Combat &amp; Ultimate</span></button>
+        <button class="tab" role="tab" id="tab-6" aria-controls="panel-6" aria-selected="false" tabindex="-1"><i>06</i><span>In-Game Economy</span></button>
+      </div>
+
+      <div class="feat__stage" data-spot>
+        <!-- 1 -->
+        <article class="panel is-active" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+          <p class="panel__kicker">Lobby &amp; Characters <span>Abydos High School</span></p>
+          <h3>Iconic roster, living main menu</h3>
+          <p>Features iconic roster characters from Abydos High School such as Shiroko, Hoshino, Ayane, and Serika, complete with interactive and dynamic 3D chibi models on the main menu.</p>
+          <ul class="roster" aria-label="Roster">
+            <li>Shiroko</li><li>Hoshino</li><li>Ayane</li><li>Serika</li>
+          </ul>
+        </article>
+        <!-- 2 -->
+        <article class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+          <p class="panel__kicker">Comprehensive Settings</p>
+          <h3>Tune it to your device</h3>
+          <p>Includes custom graphic configurations (ranging from Low to Extra with advanced render options), high framerate support up to <strong>120 FPS / MAX</strong>, multi-language options, and launch screen settings.</p>
+          <div class="quality" aria-hidden="true">
+            <span>Low</span>
+            <div class="quality__track"><i></i><i></i><i></i><i></i><i></i></div>
+            <span>Extra</span>
+            <b class="quality__fps">120<small>FPS</small> / MAX</b>
+          </div>
+        </article>
+        <!-- 3 -->
+        <article class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+          <p class="panel__kicker">Mission &amp; Stage System</p>
+          <h3>Three tiers, a hundred stages each</h3>
+          <p>Features 3 difficulty tiers (<em>Easy</em>, <em>Normal</em>, <em>Hard</em>) with <strong>100 levels</strong> per mode, complete with 3-star rating conditions, a <em>Sweep</em> feature, and stamina management.</p>
+          <ul class="tiers" aria-hidden="true"><li>Easy<b>100</b></li><li>Normal<b>100</b></li><li>Hard<b>100</b></li></ul>
+          <ul class="stars">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5 6 20.9l1.3-6.7-5-4.7 6.8-.8z"/></svg>Clear battle</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5 6 20.9l1.3-6.7-5-4.7 6.8-.8z"/></svg>No one fell</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5 6 20.9l1.3-6.7-5-4.7 6.8-.8z"/></svg>Clear within time</li>
+          </ul>
+        </article>
+        <!-- 4 -->
+        <article class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden>
+          <p class="panel__kicker">Tasks / Achievements System</p>
+          <h3>A hundred milestones to chase</h3>
+          <p>Packed with up to <strong>100 milestone achievements</strong> rewarding in-game currencies like <em>Pyroxene</em>, <em>Credits</em>, and <em>Stamina</em>.</p>
+          <div class="grid100" id="grid100" aria-hidden="true"></div>
+        </article>
+        <!-- 5 -->
+        <article class="panel" role="tabpanel" id="panel-5" aria-labelledby="tab-5" hidden>
+          <p class="panel__kicker">Combat &amp; Ultimate Mechanics</p>
+          <h3>Real-time, squad-based</h3>
+          <p>Real-time tactical battles with Auto/Manual controls, squad HP gauges, and character <em>Ultimate</em> cut-in animation systems (such as <em>Shiroko Ultimate</em>), which are currently undergoing final polish.</p>
+          <div class="combat">
+            <div class="seg" role="group" aria-label="Control mode demo">
+              <button type="button" class="btn btn--ghost btn--sm is-on" aria-pressed="true"><span>Auto</span></button>
+              <button type="button" class="btn btn--ghost btn--sm" aria-pressed="false"><span>Manual</span></button>
+            </div>
+            <div class="hp" aria-hidden="true">
+              <i style="--w:100%;--d:.0s"></i><i style="--w:82%;--d:.1s"></i><i style="--w:64%;--d:.2s"></i><i style="--w:38%;--d:.3s"></i>
+            </div>
+          </div>
+        </article>
+        <!-- 6 -->
+        <article class="panel" role="tabpanel" id="panel-6" aria-labelledby="tab-6" hidden>
+          <p class="panel__kicker">In-Game Economy</p>
+          <h3>Familiar currencies, same feel</h3>
+          <p>Utilizes an authentic currency system mirroring the original game, featuring <em>Pyroxene</em> (blue premium cubes), <em>Credits</em>, and a stamina bar.</p>
+          <div class="econ" aria-hidden="true">
+            <span class="cur"><svg viewBox="0 0 32 32"><path d="M16 3l11 6.2v12.6L16 28 5 21.8V9.2z" fill="#4aa8ff"/><path d="M16 3l11 6.2L16 15.5 5 9.2z" fill="#a8d6ff"/><path d="M16 15.5V28L5 21.8V9.2z" fill="#2a7fd6"/></svg>Pyroxene</span>
+            <span class="cur"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#ffc531"/><circle cx="16" cy="16" r="8" fill="none" stroke="#c98d00" stroke-width="2"/></svg>Credits</span>
+            <span class="stam"><em>Stamina</em><i><b></b></i></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 RELEASE ============ -->
+<section class="sec" id="release">
+  <div class="sec__num" aria-hidden="true" data-scrub data-start="1.3" data-end="-.3">04</div>
+  <div class="container">
+    <p class="eyebrow" data-reveal>04 / Distribution &amp; release plan</p>
+    <h2 class="h2" data-reveal="lines"><span class="line"><span>Release</span></span><span class="line"><span>Window</span></span></h2>
+
+    <div class="rel">
+      <ol class="tl" data-scrub="span">
+        <li data-reveal>
+          <time>Now</time>
+          <p>Prototype in active development. Ultimate cut-in animations are in final polish.</p>
+        </li>
+        <li data-reveal style="--d:.08s">
+          <time>Early &ndash; mid 2027</time>
+          <p>Planned for official release.</p>
+        </li>
+        <li data-reveal style="--d:.16s">
+          <time>At launch</time>
+          <p>Direct downloads for every platform, straight from the independent website.</p>
+        </li>
+      </ol>
+
+      <div class="plat">
+        <h3 class="plat__h" data-reveal>Platforms &amp; file formats</h3>
+        <ul class="plat__list">
+          <li data-reveal data-spot style="--d:.0s">
+            <div><strong>Windows</strong><code>.exe</code><small>64-bit</small></div>
+            <button class="btn btn--ghost btn--sm" type="button" data-toast="The desktop version is coming soon. We&rsquo;re aiming for 2027."><span>Coming soon</span></button>
+          </li>
+          <li data-reveal data-spot style="--d:.07s">
+            <div><strong>Mac</strong><code>Desktop app</code><small>64-bit</small></div>
+            <button class="btn btn--ghost btn--sm" type="button" data-toast="The desktop version is coming soon. We&rsquo;re aiming for 2027."><span>Coming soon</span></button>
+          </li>
+          <li data-reveal data-spot style="--d:.14s">
+            <div><strong>Android</strong><code>.apk</code><small>64-bit &middot; arm64-v8a</small><em class="betatag">Beta</em></div>
+            <button class="btn btn--sm" type="button" id="dlAndroid"><span>Download APK</span></button>
+          </li>
+          <li data-reveal data-spot style="--d:.21s">
+            <div><strong>iOS</strong><code>Compatibility</code><small>system support</small></div>
+            <button class="btn btn--ghost btn--sm" type="button" data-toast><span>Coming 2027</span></button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="indie" data-reveal data-spot>
+      <div class="browser" aria-hidden="true">
+        <div class="browser__bar"><i></i><i></i><i></i><span>battlearchivewiki.it</span></div>
+        <div class="browser__body">
+          <div class="browser__nav"><b>Lore</b><b>Characters</b><b>Downloads</b></div>
+          <i></i><i></i><i></i><i></i>
+          <div class="browser__tiles"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="indie__body">
+        <h3>Independent website</h3>
+        <p>
+          To bypass complex app store bureaucracy and large local data sizes without relying on a CDN, Fendi plans to
+          distribute the game directly through a dedicated website that will also serve as a central wiki for lore,
+          character profiles, and direct download links for each platform.
+        </p>
+        <ul class="chips"><li>Lore</li><li>Character profiles</li><li>Direct downloads</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="container foot__in">
+    <div>
+      <p class="foot__brand">Battle Archive<em>Wiki</em></p>
+      <p class="foot__line">A game by Fendi &middot; Omnix Dev Studio &middot; battlearchivewiki.it</p>
+    </div>
+    <a class="btn btn--ghost btn--sm" href="#top"><span>Back to top</span></a>
+  </div>
+  <p class="container foot__legal">
+    Battle Archive is an independent project inspired by Blue Archive. It is not affiliated with or endorsed by Nexon Games or Yostar.
+    Blue Archive and related names belong to their respective owners.
+  </p>
+  <p class="foot__giant" aria-hidden="true">Battle Archive</p>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/lanyard.js"></script>
+<script src="js/liquid-glass.js"></script>
+<script src="js/glass-fx.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/download.js"></script>
+<script src="js/music.js"></script>
+</body>
+</html>

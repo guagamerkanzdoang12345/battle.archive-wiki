@@ -1,0 +1,57 @@
+/* =====================================================================
+   3D lanyard stage (sits right under "What is Battle Archive?")
+   ===================================================================== */
+.lany{
+  position:relative;display:grid;margin-top:clamp(56px,8vw,110px);
+}
+.lany__stage{
+  grid-area:1/1;position:relative;height:clamp(600px,58vw,800px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 90px);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 90px);
+}
+.lany__stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 34% 46% at 50% 50%,rgba(74,168,255,.2),transparent 72%),
+    radial-gradient(ellipse 60% 30% at 50% 100%,rgba(255,197,49,.07),transparent 70%);
+}
+.lany__canvas{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  filter:drop-shadow(0 26px 22px rgba(0,0,0,.5)) drop-shadow(0 4px 6px rgba(0,0,0,.3));
+}
+.lany__hit{
+  position:absolute;left:0;top:0;width:60px;height:60px;transform:translate(-999px,-999px);
+  touch-action:none;cursor:grab;border-radius:26px;-webkit-tap-highlight-color:transparent;outline-offset:-6px;
+}
+.lany__hit.is-down{cursor:grabbing}
+.lany__fallback{display:none;position:absolute;inset:0;margin:0;place-content:center;text-align:center;padding:0 24px;font:500 .9rem/1.6 var(--f-mono);color:var(--muted)}
+.lany__stage.is-unsupported .lany__fallback{display:grid}
+.lany__stage.is-unsupported .lany__canvas,.lany__stage.is-unsupported .lany__hit{display:none}
+
+/* copy on the left, hints on the right, both floating over the stage */
+.lany__copy,.lany__hints{position:relative;z-index:2;pointer-events:none}
+.lany__copy{grid-area:1/1;align-self:start;justify-self:start;max-width:21rem;padding-top:clamp(20px,5vw,70px)}
+.lany__copy p{pointer-events:auto}
+.lany__title{margin:0 0 1rem;font:italic 800 clamp(2.6rem,5.6vw,4.8rem)/.9 var(--f-display);text-transform:uppercase;color:#fff}
+.lany__title em{color:var(--amber);font-style:italic}
+.lany__copy p:last-child{margin:0;color:var(--text)}
+.lany__hints{grid-area:1/1;align-self:center;justify-self:end;width:min(15.5rem,100%);transition:opacity .8s ease .2s}
+.lany__hints li{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.9em 0;border-bottom:1px solid var(--line-2)}
+.lany__hints li:first-child{border-top:1px solid var(--line-2)}
+.lany__hints b{font:italic 800 1.35rem/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.lany__hints span{font:400 .72rem/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right}
+.lany.is-used .lany__hints{opacity:.4}
+
+html.lany-off .lany{display:none}
+html.lany-off .lany + *{margin-top:0}
+
+@media (max-width:980px){
+  .lany__stage{height:clamp(560px,86vw,700px)}
+  .lany__hints{width:min(13rem,36%)}
+}
+@media (max-width:760px){
+  .lany{display:block}
+  .lany__copy{max-width:none;padding-top:0;margin-bottom:-24px}
+  .lany__stage{height:600px}
+  .lany__hints{width:100%;margin-top:-30px;pointer-events:auto}
+}

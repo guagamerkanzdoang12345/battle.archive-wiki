@@ -1,0 +1,59 @@
+/* =====================================================================
+   Download: Android APK button, beta tag, and the "before you download" dialog
+   Behaviour: js/download.js
+   ===================================================================== */
+.betatag{
+  display:inline-block;padding:.32em .7em;font:600 .66rem/1 var(--f-mono);font-style:normal;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink);background:var(--amber);border-radius:999px;transform:translateY(-.15em);
+}
+
+/* the Android button on a desktop computer: visible, but not usable */
+#dlAndroid.is-locked{opacity:.62}
+#dlAndroid.is-locked:hover{opacity:.9}
+
+/* ----------------------------------------------------------- dialog */
+.dl{
+  position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:20px;
+  opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;
+}
+.dl.is-open{opacity:1;visibility:visible}
+html.dl-open{overflow:hidden}
+.dl__scrim{position:absolute;inset:0;background:rgba(3,8,20,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dl__card{
+  position:relative;width:min(480px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;
+  padding:28px 28px 24px;border-radius:24px;color:var(--text);
+  background:rgba(9,18,38,.95);border:1px solid rgba(160,200,255,.26);
+  box-shadow:0 40px 100px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.14);
+  transform:translateY(14px) scale(.95);transition:transform .5s var(--spring);
+}
+.dl.is-open .dl__card{transform:none}
+.dl__kicker{display:flex;align-items:center;gap:.8em;margin:0 0 .9rem;font:500 .74rem/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--sky-hi)}
+.dl__title{margin:0 0 .7rem;font:italic 800 clamp(1.8rem,5vw,2.3rem)/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:#fff}
+.dl__msg{margin:0 0 1.2rem;font-size:.98rem;line-height:1.7}
+.dl__meta{margin:0 0 1rem;border-top:1px solid rgba(160,200,255,.16)}
+.dl__meta>div{display:flex;justify-content:space-between;gap:16px;padding:.7em 0;border-bottom:1px solid rgba(160,200,255,.16)}
+.dl__meta dt{font:500 .72rem/1.6 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dl__meta dd{margin:0;font:500 .86rem/1.6 var(--f-mono);color:#fff;text-align:right;word-break:break-all}
+.dl__tip{margin:0 0 .9rem;font-size:.84rem;line-height:1.6;color:var(--muted)}
+.dl__tip--warn{color:var(--amber-hi)}
+.dl__tip[hidden]{display:none}
+.dl__act{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:1.3rem}
+.dl__act .btn[disabled]{opacity:.45;pointer-events:none}
+
+html.lg .dl__scrim{background:rgba(3,8,20,.5)}
+html.lg .dl__card{
+  background:var(--lg-fill),rgba(8,18,42,.7);border:1px solid rgba(255,255,255,.14);border-radius:32px;
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  box-shadow:var(--lg-edge),var(--lg-drop);
+}
+
+@media (max-width:760px){
+  .dl{align-items:end;padding:14px}
+  .dl__card{padding:24px 22px 20px}
+  .dl__act{justify-content:stretch}
+  .dl__act .btn{flex:1}
+}
+@media (prefers-reduced-motion:reduce){
+  .dl,.dl__card{transition:none}
+}
